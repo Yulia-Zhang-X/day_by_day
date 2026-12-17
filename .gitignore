@@ -1,0 +1,33 @@
+# Gradle & IDE
+.gradle/
+.idea/
+*.iml
+local.properties
+build/
+**/build/
+
+# Signing & Secrets
+keystore.properties
+*.jks
+*.keystore
+*.p12
+*.pepk
+.env
+.env.*
+
+# Build outputs
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# Local databases & backups
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+
+# OS / Misc
+.DS_Store
+Thumbs.db
+*.log

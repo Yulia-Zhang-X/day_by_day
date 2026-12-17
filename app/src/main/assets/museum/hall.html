@@ -1,0 +1,90 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https://archive.local data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><style>*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;font:13px system-ui}#hall-space{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;touch-action:none;background:#292626}canvas,#vHallFrames{position:absolute;inset:0;width:100%;height:100%;touch-action:none}.hall-frame{position:absolute;top:0;left:0;display:flex;flex-direction:column;padding:8px;border:2px solid var(--frame-border);background:var(--frame);color:var(--ink);box-shadow:0 9px 24px #0007;transform-origin:center;overflow:hidden;cursor:pointer;touch-action:none}.hall-frame img{width:100%;min-height:0;flex:1;object-fit:contain;background:var(--frame)}.hall-frame span{height:23px;padding-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;font-size:10px}.hall-controls{position:absolute;z-index:20000;bottom:18px;left:10px;right:10px;display:flex;justify-content:center;gap:8px}.hall-controls button{border:1px solid #fff4;border-radius:30px;background:#141419b0;color:white;padding:12px 15px;font:inherit;cursor:pointer}.hud{position:absolute;z-index:20000;top:18px;left:18px;color:white;text-shadow:0 1px 5px #000;letter-spacing:2px;pointer-events:none}.hud b{font-size:22px;display:block;letter-spacing:0;margin-top:4px}.empty{position:absolute;inset:0;display:grid;place-items:center;color:#fff;background:#25272b}</style></head><body><div id="hall-space"><canvas id="vHallCanvas"></canvas><div id="vHallFrames"></div><div class="hud">GROWTH GALLERY<b id="hallPosition"></b></div><div class="hall-controls"><button data-hallstep="-1">‹</button><button id="vHallAuto">▷ 自动漫游</button><button data-hallstep="1">›</button></div></div><script>const palettes={"cream": ["#957c68", "#d0baa1", "#695345", "#f5d8ae", "#bd9e85", "#8b6e5b", "#634b3c", "#d9c5b0", "#c3a892", "#b69c83", "#5a4337", "#e7c5a0", "#fff0ce", "#ffe3b8", "#ffedc9", "#ffdaaa", "#fffbf0", "#4a3528"], "blue": ["#354963", "#8198af", "#273748", "#b4d9ff", "#8ba6c0", "#50667e", "#293d54", "#5c748c", "#485d76", "#9cbdd9", "#1a293c", "#a0c4e7", "#e5f4ff", "#c4e6ff", "#e1f5ff", "#a1c9ee", "#eff7ff", "#243c54"], "rose": ["#754f65", "#bd929b", "#503849", "#f9c5d7", "#be929f", "#805a6b", "#4f3748", "#a57d8b", "#8d6476", "#dcb4c3", "#482d40", "#e7b1c5", "#fff0f4", "#ffd5e1", "#fff0f4", "#f4bdd2", "#fff4f5", "#5a3648"], "lavender": ["#4e425e", "#a49abb", "#382e48", "#e5cbff", "#a89ac6", "#665779", "#3d314e", "#84759d", "#716386", "#c3b1e2", "#32253e", "#cbb7f0", "#f5eaff", "#e2ccff", "#f8efff", "#d5baf9", "#faf6ff", "#433254"], "mono": ["#b7b7b7", "#eeeeee", "#757575", "#ffffff", "#d8d8d8", "#a1a1a1", "#656565", "#dddddd", "#c2c2c2", "#e5e5e5", "#333333", "#555555", "#f9f9f9", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "#222222"], "sage": ["#465a4e", "#98b3a1", "#2a3e34", "#c4e7b7", "#a1bfa8", "#526c5c", "#293c32", "#7c9b84", "#5d7a67", "#b5d5ba", "#213b2c", "#c3d8ab", "#e8f5d7", "#d8edbe", "#f0ffe4", "#c4e7b7", "#f3faef", "#30483b"], "dark": ["#252a33", "#5b6372", "#15181e", "#b0c3ea", "#788497", "#3b424d", "#181c23", "#4c5666", "#373e4b", "#8d9cb5", "#101319", "#9daec9", "#e9efff", "#c9d8f5", "#e3eaff", "#b7c7e9", "#e7eaf0", "#242933"]};const input=__HALL_INPUT__;let theme;
+function setTheme(id){
+ const selected=Object.prototype.hasOwnProperty.call(palettes,id)?palettes[id]:palettes.cream;
+ theme=selected;
+ document.documentElement.style.setProperty('--frame',selected[16]);
+ document.documentElement.style.setProperty('--ink',selected[17]);
+ document.documentElement.style.setProperty('--frame-border',selected[11]);
+}
+setTheme(input.theme);
+function hallColors(){return theme}
+function openPhoto(id){location.href='https://archive.local/open/'+encodeURIComponent(id)}
+function startHall(items){const g=id=>document.getElementById(id),hall=g('hall-space'),cv=g('vHallCanvas'),gc=cv.getContext('2d'),frames=g('vHallFrames');let path=185,aim=185,autoplay=false,lastTime=performance.now(),hW=0,hH=0,hd=1,mx=0,my=0,active=true,raf=0,touch=null,suppressClick=0;const mod=(v,n)=>((v%n)+n)%n,range=(v,a,b)=>Math.max(a,Math.min(b,v)),collection=()=>items,fmt=n=>String(n).padStart(2,'0'),cards=[],gap=420,pool=10;for(let k=0;k<pool*2;k++){let b=document.createElement('button');b.className='hall-frame';b.type='button';let im=document.createElement('img');im.draggable=false;let cap=document.createElement('span');b.append(im,cap);frames.append(b);let card={b,im,cap,key:null,item:null};b.onclick=()=>{if(card.item&&performance.now()>suppressClick)openPhoto(card.item.id)};cards.push(card)}function sizeHall(){hW=hall.clientWidth||window.innerWidth;hH=hall.clientHeight||window.innerHeight;if(hW<2||hH<2)return false;hd=Math.min(devicePixelRatio||1,2);cv.width=Math.round(hW*hd);cv.height=Math.round(hH*hd);gc.setTransform(hd,0,0,hd,0,0);return true}sizeHall();
+function proj(x,y,z){const f=Math.min(hW*1.05,hH*1.1),s=f/Math.max(100,f+z);return [hW*.5+(x-mx*20)*s,hH*.52+(y-my*12)*s,s]}
+function polygon(pts,fill){gc.beginPath();pts.forEach((p,i)=>i?gc.lineTo(p[0],p[1]):gc.moveTo(p[0],p[1]));gc.closePath();gc.fillStyle=fill;gc.fill()}
+function line(pts,color,w){gc.beginPath();pts.forEach((p,i)=>i?gc.lineTo(p[0],p[1]):gc.moveTo(p[0],p[1]));gc.strokeStyle=color;gc.lineWidth=w;gc.stroke()}
+function glow(x,y,r,c){if(r<=0)return;let gr=gc.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,c);gr.addColorStop(1,'transparent');gc.fillStyle=gr;gc.fillRect(x-r,y-r,r*2,r*2)}
+function hallAlpha(hex,a){return hex+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,"0")}
+function drawHall(){if(hW<2||hH<2){if(!sizeHall())return}const w=hW,h=hH,mobile=true, side=w*.48,floor=h*.46, spring=-h*.20,archH=h*.26;const hc=hallColors();let mood=(Math.sin(path/2600)+1)/2, bg=gc.createLinearGradient(0,0,w,h);bg.addColorStop(0,hc[0]);bg.addColorStop(.53,hc[1]);bg.addColorStop(1,hc[2]);gc.fillStyle=bg;gc.fillRect(0,0,w,h);glow(w*.5,h*.47,Math.max(w,h)*.58,hc[3]+'70');
+ const far=gap*12,near=-Math.min(w*.33,h*.36);let p=(x,y,z)=>proj(x,y,z),L=p(-side,floor,near),R=p(side,floor,near),LF=p(-side,floor,far),RF=p(side,floor,far),TL=p(-side,spring,near),TR=p(side,spring,near),TLF=p(-side,spring,far),TRF=p(side,spring,far);
+ let fg=gc.createLinearGradient(0,h*.52,0,h);fg.addColorStop(0,hc[4]+'b0');fg.addColorStop(.55,hc[5]);fg.addColorStop(1,hc[6]);polygon([L,R,RF,LF],fg);polygon([L,LF,TLF,TL],hc[7]+'aa');polygon([R,RF,TRF,TR],hc[8]+'aa');
+ for(let i=-4;i<=4;i++){let x=i*side/4;line([p(x,floor,near),p(x,floor,far)],hc[9]+'52',.8)}
+ const base=Math.floor(path/gap),phase=path-base*gap;
+ for(let j=pool;j>=-1;j--){let z=j*gap-phase;if(z<near)continue;let scale=p(0,0,z)[2];let a=range((1-z/(gap*12))*.85,.08,.85);let P=p(-side,floor,z),Q=p(side,floor,z),A=p(-side,spring,z),B=p(side,spring,z);let arch=[P,A];for(let n=0;n<=30;n++){let t=Math.PI-n*Math.PI/30;arch.push(p(Math.cos(t)*side,spring-Math.sin(t)*archH,z))}arch.push(B,Q);line([P,Q],hallAlpha(hc[9],a*.55),Math.max(.5,scale));line(arch,hallAlpha(hc[10],a*.9),Math.max(1,scale*18));line(arch,hallAlpha(hc[11],a*.82),Math.max(.7,scale*8));line(arch,hallAlpha(hc[12],a*.7),Math.max(.5,scale*1.8));
+ for(const s of [-1,1]){let light=p(s*side,spring+h*.16,z);glow(light[0],light[1],scale*(mobile?48:90),hc[13]+'47');gc.fillStyle=hallAlpha(hc[14],a);gc.beginPath();gc.arc(light[0],light[1],Math.max(.7,scale*3.2),0,Math.PI*2);gc.fill()}
+ }
+ glow(w*.5,h*.52,Math.min(w,h)*.24,hc[15]+'30');
+ const items=collection(), n=items.length;let counter=0;const seen=new Set();for(let j=-1;j<pool-1;j++){let bay=base+j,z=j*gap-phase+260;for(let sideIdx=0;sideIdx<2;sideIdx++){let obj=cards[counter++], s=sideIdx===0?-1:1, zz=z+sideIdx*115;let ix=mod(bay*2+sideIdx,n), item=items[ix], scale=p(0,0,zz)[2];let alpha=range((zz-near+20)/85,0,1)*range((gap*10-zz)/(gap*2),0,1);if(zz<near-20||alpha<.015||seen.has(ix)){obj.b.style.visibility='hidden';obj.b.tabIndex=-1;continue}seen.add(ix);let worldX=s*w*(mobile?.32:.32),worldY=(Math.sin(bay*1.7+sideIdx*2)*.065+.045)*h,point=p(worldX,worldY,zz),bw=mobile?w*.56:Math.min(w*.36,h*.68,510),bh=mobile?Math.min(h*.38,w*.68):Math.min(h*.49,bw*.86+30);if(bay%3===0){bh*=1.1;bw*=.88}if(bay%3===1){bh*=.85;bw*=1.05}let key=item.id;if(obj.key!==key||obj.lastThumb!==item.src){obj.key=key;obj.lastThumb=item.src;obj.im.src=item.src;obj.im.alt=item.title;obj.cap.textContent=item.title;obj.b.setAttribute('aria-label','查看 '+item.title);obj.item=item}obj.b.style.width=bw+'px';obj.b.style.height=bh+'px';obj.b.style.transform=`translate3d(${point[0]-bw/2}px,${point[1]-bh/2}px,0) scale(${scale}) perspective(850px) rotateY(${s*-18}deg) rotateZ(${s*1.3}deg)`;obj.b.style.opacity=alpha;obj.b.style.zIndex=10000-Math.round(zz);obj.b.style.visibility='visible';obj.b.tabIndex=zz<1200&&alpha>.7?0:-1;obj.b.style.pointerEvents=zz<2400&&alpha>.5?'auto':'none';}}
+ let pos=mod(Math.round(path/gap)*2,n)+1;g('hallPosition').textContent=`${fmt(pos)} / ${n}`;
+}
+
+let paused=false;
+function wake(){
+ if(active&&!paused&&!document.hidden&&!raf){lastTime=performance.now();raf=requestAnimationFrame(tick)}
+}
+function stopFrame(){
+ cancelAnimationFrame(raf);raf=0;
+}
+function setAuto(value){
+ autoplay=value;
+ const button=g('vHallAuto');
+ button.textContent=value?'Ⅱ 暂停漫游':'▷ 自动漫游';
+ button.setAttribute('aria-pressed',String(value));
+ if(value)wake();
+}
+function tick(t){
+ raf=0;
+ if(!active||paused||document.hidden)return;
+ const dt=Math.min(.05,(t-lastTime)/1000);
+ lastTime=t;
+ if(autoplay)aim+=dt*185;
+ path+=(aim-path)*(1-Math.exp(-dt*8));
+ if(Math.abs(path-aim)<.1)path=aim;
+ drawHall();
+ if(autoplay||path!==aim)raf=requestAnimationFrame(tick);
+}
+window.archiveHall={
+ theme(id){setTheme(id);drawHall()},
+ pause(value){paused=value;if(paused)stopFrame();else wake()}
+};
+drawHall();
+if(typeof ResizeObserver!=='undefined'){new ResizeObserver(()=>{if(active&&sizeHall())drawHall()}).observe(hall)}
+requestAnimationFrame(()=>{if(active&&sizeHall())drawHall()});
+window.addEventListener('resize',()=>{if(active&&sizeHall())drawHall()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFrame();else wake()});
+window.addEventListener('pagehide',()=>{active=false;stopFrame()},{once:true});
+g('vHallAuto').onclick=()=>setAuto(!autoplay);
+hall.querySelectorAll('[data-hallstep]').forEach(button=>button.onclick=()=>{
+ setAuto(false);aim+=Number(button.dataset.hallstep)*gap;wake();
+});
+hall.addEventListener('wheel',event=>{
+ event.preventDefault();setAuto(false);aim+=range(event.deltaY*1.6,-900,900);wake();
+},{passive:false});
+hall.addEventListener('pointerdown',event=>{
+ if(!event.target.closest('.hall-controls'))touch={id:event.pointerId,y:event.clientY,x:event.clientX,move:false};
+});
+hall.addEventListener('pointermove',event=>{
+ if(!touch||event.pointerId!==touch.id)return;
+ const dy=touch.y-event.clientY,dx=touch.x-event.clientX;
+ if(!touch.move&&(Math.abs(dy)>6||Math.abs(dx)>10)){touch.move=true;try{hall.setPointerCapture(event.pointerId)}catch(_){}}
+ if(touch.move){
+  setAuto(false);aim+=(dy+dx*.4)*2;touch.y=event.clientY;touch.x=event.clientX;wake();
+ }
+});
+hall.addEventListener('pointerup',event=>{
+ if(touch?.move){suppressClick=performance.now()+300;try{hall.releasePointerCapture(event.pointerId)}catch(_){}}
+ touch=null;
+});
+hall.addEventListener('pointercancel',()=>{touch=null});
+}
+if(input.items.length)startHall(input.items);else document.getElementById('hall-space').innerHTML='<div class="empty">暂无展出照片</div>'; </script></body></html>

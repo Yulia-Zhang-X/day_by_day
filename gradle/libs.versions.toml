@@ -1,0 +1,31 @@
+[versions]
+agp = "8.7.3"
+kotlin = "1.9.24"
+composeCompiler = "1.5.14"
+bom = "2024.10.01"
+room = "2.6.1"
+lifecycle = "2.8.7"
+activity = "1.9.3"
+nav = "2.8.4"
+datastore = "1.1.1"
+coil = "2.7.0"
+coroutines = "1.8.1"
+[plugins]
+android = { id = "com.android.application", version.ref = "agp" }
+kotlin = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
+[libraries]
+compose-bom = { module = "androidx.compose:compose-bom", version.ref = "bom" }
+material = { module = "androidx.compose.material3:material3" }
+icons = { module = "androidx.compose.material:material-icons-extended" }
+activity = { module = "androidx.activity:activity-compose", version.ref = "activity" }
+nav = { module = "androidx.navigation:navigation-compose", version.ref = "nav" }
+lifecycle-vm = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
+lifecycle-runtime = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "lifecycle" }
+room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
+room-testing = { module = "androidx.room:room-testing", version.ref = "room" }
+datastore = { module = "androidx.datastore:datastore-preferences", version.ref = "datastore" }
+coil = { module = "io.coil-kt:coil-compose", version.ref = "coil" }
+coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
