@@ -91,17 +91,3 @@ Room 数据库 Schema 历史记录位于 `app/schemas/com.growtharchive.data.Arc
 # 构建 Release APK
 .\gradlew.bat :app:assembleRelease
 ```
-
-### 发布签名配置（可选）
-
-如需构建带正式签名的 Release 包，请勿将密钥或密码提交到 Git，按以下步骤在本地配置即可：
-
-1. 复制 `keystore.properties.example` 为 `keystore.properties`（已在 `.gitignore` 中忽略）。
-2. 在 `keystore.properties` 中填入你的签名库路径、别名与密码：
-   ```properties
-   storeFile=../path/to/your-release.keystore
-   storePassword=YOUR_STORE_PASSWORD
-   keyAlias=YOUR_KEY_ALIAS
-   keyPassword=YOUR_KEY_PASSWORD
-   ```
-3. 执行 `.\gradlew.bat :app:assembleRelease`。
